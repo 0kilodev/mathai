@@ -43,10 +43,10 @@ export async function solveMathExpression(
     Actor (Object/Expression): "${actor}"
     
     Your Task:
-    1. Provide a detailed LaTeX explanation of the geometry, the metric tensor $g_{\mu\nu}$, the embedding used, and how the object is warped by the space.
-    2. Provide the coordinate mapping functions x(u,v,w), y(u,v,w), z(u,v,w) as strings compatible with mathjs.
-    3. Provide the actor function w = f(u,v) as a string compatible with mathjs.
-    4. Suggest appropriate boundaries for u, v, and w to make the visualization interesting.
+    1. Provide a concise LaTeX explanation of the geometry, the metric tensor $g_{\mu\nu}$, the embedding used, and how the object is warped by the space.
+    2. Provide the coordinate mapping functions x(u,v,w), y(u,v,w), z(u,v,w) as EFFICIENT strings compatible with mathjs.
+    3. Provide the actor function w = f(u,v) as an EFFICIENT string compatible with mathjs.
+    4. Suggest appropriate boundaries for u, v, and w to make the visualization interesting. Keep ranges reasonable (e.g., -10 to 10 or 0 to 2*pi) to ensure fast rendering.
     
     IMPORTANT: Use LaTeX for all mathematical expressions and symbols in the explanation. 
     Use $...$ for inline math and $$...$$ for block math.`,

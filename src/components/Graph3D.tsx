@@ -34,13 +34,14 @@ const ContourMaterial = () => {
       uShininess: { value: 32.0 },
     },
     vertexShader: `
+      attribute float curvilinearW;
       varying float vW;
       varying vec3 vNormal;
       varying vec3 vViewPosition;
       varying vec3 vWorldPosition;
 
       void main() {
-        vW = position.z; // We use the z coordinate of the geometry as the 'w' parameter for contours
+        vW = curvilinearW;
         vNormal = normalize(normalMatrix * normal);
         vec4 worldPosition = modelMatrix * vec4(position, 1.0);
         vWorldPosition = worldPosition.xyz;
@@ -109,11 +110,12 @@ const Surface = ({ coordinateMapping, actorFunction, uRange, vRange }: SurfacePr
   const mesh = useMemo(() => {
     const [uMin, uMax] = uRange;
     const [vMin, vMax] = vRange;
-    const segments = 100;
+    const segments = 75;
     // We create a flat plane in UV space
     const geometry = new THREE.PlaneGeometry(uMax - uMin, vMax - vMin, segments, segments);
     
     const vertices = geometry.attributes.position.array;
+    const wValues = new Float32Array(vertices.length / 3);
     const xCompiled = math.compile(coordinateMapping.x);
     const yCompiled = math.compile(coordinateMapping.y);
     const zCompiled = math.compile(coordinateMapping.z);
@@ -135,16 +137,16 @@ const Surface = ({ coordinateMapping, actorFunction, uRange, vRange }: SurfacePr
         vertices[i + 1] = y;
         vertices[i + 2] = z;
         
-        // We store the 'w' value in a custom attribute or just use the z-coord for the shader if we want contours based on w
-        // For simplicity in the shader, let's keep the z-coord as the height for lighting, 
-        // but we might want contours to follow 'w' lines.
+        wValues[i / 3] = w;
       } catch (e) {
         vertices[i] = 0;
         vertices[i + 1] = 0;
         vertices[i + 2] = 0;
+        wValues[i / 3] = 0;
       }
     }
     
+    geometry.setAttribute('curvilinearW', new THREE.BufferAttribute(wValues, 1));
     geometry.computeVertexNormals();
     return geometry;
   }, [coordinateMapping, actorFunction, uRange, vRange]);
@@ -165,10 +167,10 @@ const CurvilinearGrid = ({ coordinateMapping, uRange, vRange, wRange }: { coordi
     const yCompiled = math.compile(coordinateMapping.y);
     const zCompiled = math.compile(coordinateMapping.z);
     
-    const uSteps = 8;
-    const vSteps = 8;
-    const wSteps = 4;
-    const segments = 40;
+    const uSteps = 12;
+    const vSteps = 12;
+    const wSteps = 6;
+    const segments = 50;
     
     const lineGeometries = [];
     
@@ -240,7 +242,7 @@ const CurvilinearGrid = ({ coordinateMapping, uRange, vRange, wRange }: { coordi
           object={new THREE.Line(geo, new THREE.LineBasicMaterial({ 
             color: gridColor, 
             transparent: true, 
-            opacity: 0.15 
+            opacity: 0.25 
           }))} 
         />
       ))}
@@ -258,9 +260,9 @@ const GridLabels = ({ coordinateMapping, uRange, vRange, wRange }: { coordinateM
     const zCompiled = math.compile(coordinateMapping.z);
     
     const labelData: { pos: THREE.Vector3, text: string }[] = [];
-    const uSteps = 8;
-    const vSteps = 8;
-    const wSteps = 4;
+    const uSteps = 12;
+    const vSteps = 12;
+    const wSteps = 6;
     
     // U labels along the vMin, wMin edge
     for (let i = 0; i <= uSteps; i++) {
@@ -364,24 +366,24 @@ export const Graph3D = forwardRef<Graph3DHandle, Graph3DProps>(({
             uRange={uRange} 
             vRange={vRange} 
           />
-        </Center>
 
-        {showGrids && (
-          <>
-            <CurvilinearGrid 
-              coordinateMapping={coordinateMapping} 
-              uRange={uRange} 
-              vRange={vRange} 
-              wRange={wRange}
-            />
-            <GridLabels 
-              coordinateMapping={coordinateMapping} 
-              uRange={uRange} 
-              vRange={vRange} 
-              wRange={wRange}
-            />
-          </>
-        )}
+          {showGrids && (
+            <>
+              <CurvilinearGrid 
+                coordinateMapping={coordinateMapping} 
+                uRange={uRange} 
+                vRange={vRange} 
+                wRange={wRange}
+              />
+              <GridLabels 
+                coordinateMapping={coordinateMapping} 
+                uRange={uRange} 
+                vRange={vRange} 
+                wRange={wRange}
+              />
+            </>
+          )}
+        </Center>
         
         {showAxes && (
           <GizmoHelper alignment="bottom-right" margin={[80, 80]}>

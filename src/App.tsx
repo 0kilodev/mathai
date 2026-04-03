@@ -15,8 +15,9 @@ const DEFAULT_SOLUTION: MathSolution = SCHWARZSCHILD_SOLUTION;
 export default function App() {
   const { theme, toggleTheme } = useTheme();
   const [stageInput, setStageInput] = useState('Schwarzschild');
-  const [actorInput, setActorInput] = useState('cos(x + y)');
+  const [actorInput, setActorInput] = useState('0.5 * cos(2 * u)');
   const [loading, setLoading] = useState(false);
+  const [loadingMessage, setLoadingMessage] = useState('Solving manifold...');
   const [solution, setSolution] = useState<MathSolution | null>(DEFAULT_SOLUTION);
   const [error, setError] = useState<string | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -49,7 +50,23 @@ export default function App() {
     if (!stageInput.trim() && !actorInput.trim()) return;
 
     setLoading(true);
+    setLoadingMessage('Consulting the AI solver...');
     setError(null);
+    
+    const loadingInterval = setInterval(() => {
+      const messages = [
+        'Calculating metric tensor...',
+        'Mapping coordinate system...',
+        'Warping the actor manifold...',
+        'Generating 3D visualization...',
+        'Almost there, finalizing geometry...'
+      ];
+      setLoadingMessage(prev => {
+        const currentIndex = messages.indexOf(prev);
+        return messages[(currentIndex + 1) % messages.length];
+      });
+    }, 4000);
+
     try {
       const result = await solveMathExpression(stageInput, actorInput, apiKey, selectedModel);
       setSolution(result);
@@ -59,8 +76,9 @@ export default function App() {
       setWRange([result.boundaries.wMin, result.boundaries.wMax]);
     } catch (err) {
       console.error(err);
-      setError('Failed to explore the manifold. Please try again.');
+      setError('Failed to explore the manifold. The AI solver might be overloaded or the expression is too complex.');
     } finally {
+      clearInterval(loadingInterval);
       setLoading(false);
     }
   };
@@ -346,10 +364,13 @@ export default function App() {
                     <button
                       type="submit"
                       disabled={loading || (!stageInput.trim() && !actorInput.trim())}
-                      className="absolute right-2 top-2 bottom-2 px-4 bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-600 rounded-xl transition-colors flex items-center justify-center shadow-lg shadow-blue-600/20"
+                      className="absolute right-2 top-2 bottom-2 px-4 bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-600 rounded-xl transition-colors flex items-center justify-center shadow-lg shadow-blue-600/20 group"
                     >
                       {loading ? (
-                        <RefreshCw className="w-5 h-5 animate-spin" />
+                        <div className="flex items-center gap-2">
+                          <RefreshCw className="w-5 h-5 animate-spin" />
+                          <span className="hidden group-hover:inline text-[10px] font-bold uppercase tracking-tighter">{loadingMessage}</span>
+                        </div>
                       ) : (
                         <Sparkles className="w-5 h-5" />
                       )}
