@@ -1,0 +1,5 @@
+{
+  "name": "AI Math Solver & 3D Grapher",
+  "description": "Input math expressions to get AI-powered solutions and interactive 3D visualizations.",
+  "requestFramePermissions": []
+}
